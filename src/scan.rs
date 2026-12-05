@@ -393,7 +393,8 @@ pub fn scan_project(root: &Path) -> Vec<Finding> {
             .strip_prefix(root)
             .unwrap_or(&path)
             .display()
-            .to_string();
+            .to_string()
+            .replace('\\', "/");
 
         findings.extend(find_secrets(&file, &text));
         findings.extend(find_risky_hooks(&file, &text));
@@ -428,7 +429,13 @@ mod tests {
         let files = files_to_scan(&project);
         let names: Vec<String> = files
             .iter()
-            .map(|file| file.strip_prefix(&project).unwrap().display().to_string())
+            .map(|file| {
+                file.strip_prefix(&project)
+                    .unwrap()
+                    .display()
+                    .to_string()
+                    .replace('\\', "/")
+            })
             .collect();
 
         assert!(names.contains(&"CLAUDE.md".to_string()));
