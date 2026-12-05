@@ -2,6 +2,16 @@
 
 kavachkit runs on your machine and helps protect your AI coding setup, so we take security reports seriously.
 
+
+## Known limits
+
+- **Timing of memory_read replies.** A name refused by the allow-list is answered
+  without touching the disk, so it can return a little faster than a missing note.
+  This only shows whether a name *looks* valid (the rule is public). It never shows
+  whether files outside `.claude/memory/` exist. Valid note names are not secret,
+  since `memory_search` can list them. So we don't add artificial delays.
+
+  
 ## Reporting a vulnerability
 
 **Please do not open a public issue.**
