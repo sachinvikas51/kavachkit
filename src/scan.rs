@@ -569,4 +569,11 @@ mod tests {
         assert_eq!(findings.len(), 1);
         assert_eq!(findings[0].level, Level::Low);
     }
+
+    #[test]
+    fn our_own_mcp_config_is_clean() {
+        let text = include_str!("../.mcp.json");
+        assert!(find_risky_mcp(".mcp.json", text).is_empty());
+        assert!(find_secrets(".mcp.json", text).is_empty());
+    }
 }
