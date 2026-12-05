@@ -118,7 +118,7 @@ fn project_relative(path: &str, project_dir: &str) -> String {
 }
 
 /// Replaces secret-looking words with `[hidden]` and joins everything into one line.
-fn hide_secrets(text: &str) -> String {
+pub(crate) fn hide_secrets(text: &str) -> String {
     text.split_whitespace()
         .map(|word| {
             if looks_like_secret(word) {
@@ -194,6 +194,17 @@ pub fn search_notes(notes: &[(String, String)], query: &str, max_results: usize)
         }
     }
     results
+}
+
+pub fn is_safe_note_name(name: &str) -> bool {
+    let Some(stem) = name.strip_suffix(".md") else {
+        return false;
+    };
+    !stem.is_empty()
+        && name.len() <= 64
+        && stem
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
 #[cfg(test)]
@@ -350,5 +361,28 @@ mod test {
         let notes = vec![("a.md".to_string(), "token sk-abc123456 used".to_string())];
         let found = search_notes(&notes, "token", 10);
         assert!(!found[0].contains("sk-abc123456"));
+    }
+
+    #[test]
+    fn normal_note_names_are_safe() {
+        assert!(is_safe_note_name("9f654991.md"));
+        assert!(is_safe_note_name("my-note_2.md"));
+    }
+
+    #[test]
+    fn dangerous_note_names_are_refused() {
+        for name in [
+            "../../.ssh/id_rsa",
+            "/etc/passwd",
+            "..\\secret.md",
+            "sub/note.md",
+            "../note.md",
+            ".md",
+            "note.txt",
+            "note.md.exe",
+            "",
+        ] {
+            assert!(!is_safe_note_name(name), "should refuse: {name}");
+        }
     }
 }
