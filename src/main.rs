@@ -53,6 +53,8 @@ enum Command {
     MemorySave,
     #[command(hide = true)]
     MemoryLoad,
+    #[command(hide = true)]
+    Mcp,
 }
 
 fn main() -> std::io::Result<()> {
@@ -66,9 +68,22 @@ fn main() -> std::io::Result<()> {
         Command::Uninstall { dry_run } => run_uninstall(dry_run),
         Command::Doctor => run_doctor(),
         Command::Scan { path } => run_scan(path),
+        Command::Mcp => run_mcp(),
     }
 }
 
+/// `kavachkit mcp`: the MCP server, started by Claude Code.
+fn run_mcp() -> std::io::Result<()> {
+    // tokio runs the async code. Only this command needs it.
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    if let Err(error) = runtime.block_on(kavachkit::mcp_serve()) {
+        eprintln!("kavachkit mcp: {error}");
+        std::process::exit(1);
+    }
+    Ok(())
+}
 /// `kavachkit scan`: looks for danger in a Claude setup. Changes nothing.
 fn run_scan(path: Option<std::path::PathBuf>) -> std::io::Result<()> {
     // 1. Which folder?

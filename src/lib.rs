@@ -8,7 +8,7 @@ pub use warn::{find_debug_lines, should_check_for_debug};
 mod guard;
 pub use guard::{Decision, check_command, check_hook};
 mod memory;
-pub use memory::{SessionFacts, build_memory_context, short_session_id};
+pub use memory::{SessionFacts, build_memory_context, search_notes, short_session_id};
 mod install;
 pub use install::{
     MEMORY_GITIGNORE_LINE, RULES, add_gitignore_line, find_project_root, install, uninstall,
@@ -20,6 +20,9 @@ pub use scan::{
     Finding, Level, files_to_scan, find_prompt_injection, find_risky_hooks, find_risky_mcp,
     find_secrets, find_wide_permissions, scan_project,
 };
+
+mod mcp;
+pub use mcp::serve as mcp_serve;
 
 /// The part of the hook message that kavachkit cares about.
 #[derive(Debug, Deserialize)]

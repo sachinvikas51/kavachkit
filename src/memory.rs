@@ -176,6 +176,26 @@ pub fn short_session_id(session_id: &str) -> String {
     }
 }
 
+pub fn search_notes(notes: &[(String, String)], query: &str, max_results: usize) -> Vec<String> {
+    let query = query.trim().to_lowercase();
+    if query.is_empty() {
+        return Vec::new();
+    }
+    let mut results = Vec::new();
+    for (file, text) in notes {
+        for (index, line) in text.lines().enumerate() {
+            if line.to_lowercase().contains(&query) {
+                let safe = shorten(&hide_secrets(line.trim()), 200);
+                results.push(format!("{file}:{}: {safe}", index + 1));
+                if results.len() >= max_results {
+                    return results;
+                }
+            }
+        }
+    }
+    results
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
@@ -299,5 +319,36 @@ mod test {
         assert_eq!(short_session_id(&session.session_id), "a540f189");
         assert_eq!(short_session_id("../../etc/x"), "etcx");
         assert_eq!(short_session_id("---"), "unknown");
+    }
+
+    #[test]
+    fn search_finds_lines_ignoring_case() {
+        let notes = vec![(
+            "a.md".to_string(),
+            "- use Postgres\n- add login".to_string(),
+        )];
+        assert_eq!(
+            search_notes(&notes, "postgres", 10),
+            vec!["a.md:1: - use Postgres"]
+        );
+    }
+
+    #[test]
+    fn search_with_empty_query_finds_nothing() {
+        let notes = vec![("a.md".to_string(), "anything".to_string())];
+        assert!(search_notes(&notes, "   ", 10).is_empty());
+    }
+
+    #[test]
+    fn search_stops_at_the_limit() {
+        let notes = vec![("a.md".to_string(), "db one\ndb two\ndb three".to_string())];
+        assert_eq!(search_notes(&notes, "db", 2).len(), 2);
+    }
+
+    #[test]
+    fn search_hides_secrets() {
+        let notes = vec![("a.md".to_string(), "token sk-abc123456 used".to_string())];
+        let found = search_notes(&notes, "token", 10);
+        assert!(!found[0].contains("sk-abc123456"));
     }
 }
