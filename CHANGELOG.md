@@ -4,6 +4,22 @@ All notable changes to this project are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-05
+
+### Added
+- MCP server (`kavachkit mcp`) with `memory_search` and `memory_read` tools.
+- The plugin now starts the MCP server through `.mcp.json`.
+- Test that our own `.mcp.json` stays clean in the scanner.
+
+### Security
+- `memory_read` accepts only safe note names (letters, digits, `-`, `_`, `.md`),
+  skips symlinks and large files, and hides secrets.
+- The same reply for a refused name and a missing note, so files can't be probed.
+
+### Changed
+- First stable release: commands and config formats are now stable.
+- README updated for v1.0.0, with the MCP tools and `cargo install kavachkit`.
+
 ## [0.6.0] - 2026-11-21
 
 ### Added

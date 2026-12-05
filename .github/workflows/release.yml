@@ -19,7 +19,7 @@ jobs:
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
             gh release create "$GITHUB_REF_NAME" --title "kavachkit $GITHUB_REF_NAME" \
-              --notes-file CHANGELOG.md --prerelease
+              --notes-file CHANGELOG.md
 
   build:
     name: ${{ matrix.target }}
