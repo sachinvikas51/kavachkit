@@ -1,5 +1,9 @@
 # Changelog
 
+### Fixed
+- Scanner now shows file names with `/` on every OS (Windows showed `\`).
+- Updated `pin-project-lite` from a yanked version.
+
 All notable changes to this project are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/).
